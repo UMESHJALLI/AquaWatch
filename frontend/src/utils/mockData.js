@@ -251,6 +251,22 @@ export const MOCK_SITES = [
       avg_width: 640,
       turbidity: 55.4,
       flood_risk: 0.54
+    },
+    table3: {
+      reach: "Cuttack Reach (Delta)",
+      basin: "Mahanadi River Basin",
+      mae: 508.4,
+      rmse: 716.2,
+      nse: 0.931,
+      r2: 0.949,
+      notes: "Deltaic network subject to monsoonal and cyclonic flood surges"
+    },
+    table2: {
+      miou: "91.57%",
+      dice: "0.956",
+      precision: "0.942",
+      recall: "0.970",
+      model: "Attention U-Net (Proposed)"
     }
   },
   {
@@ -270,6 +286,22 @@ export const MOCK_SITES = [
       avg_width: 390,
       turbidity: 68.2,
       flood_risk: 0.73
+    },
+    table3: {
+      reach: "Upper Kosi Reach",
+      basin: "Ganga Basin (Ungauged)",
+      mae: 582.0,
+      rmse: 804.5,
+      nse: 0.918,
+      r2: 0.938,
+      notes: "Remote ungauged basin evaluated via regional hydraulic geometry"
+    },
+    table2: {
+      miou: "91.57%",
+      dice: "0.956",
+      precision: "0.942",
+      recall: "0.970",
+      model: "Attention U-Net (Proposed)"
     }
   }
 ]
