@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Upload, Image, Zap, Download, FlaskConical, CheckCircle, AlertTriangle, Cpu, Radio, CloudRain, Droplet, ShieldCheck, Award, FileText, CheckCircle2 } from 'lucide-react'
 import { api, formatNumber, turbidityColor } from '../utils/api'
 import { analyzeSatelliteImageInBrowser } from '../utils/clientAnalyzer'
@@ -92,11 +92,6 @@ export default function UploadAnalysis() {
     }
     img.src = `./sample-images/${scene.name}`
   }
-
-  // Auto-load initial demo on mount
-  useEffect(() => {
-    loadDemo(DEMO_SCENES[0])
-  }, [])
 
   const onDrop = useCallback(async (files) => {
     if (!files[0]) return
@@ -382,147 +377,136 @@ export default function UploadAnalysis() {
           <ImageViewer images={result?.images || {}} loading={loading} />
 
           {/* Core Hydrological Metrics */}
-          <AnimatePresence>
-            {(result || loading) && (
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="grid grid-cols-2 sm:grid-cols-3 gap-4"
-              >
-                <MetricCard
-                  title="Water Surface Area"
-                  value={m.area_km2 != null ? formatNumber(m.area_km2 * 100, 1) : '—'}
-                  unit="ha"
-                  subtitle={`${m.area_km2 || '—'} km²`}
-                  icon={CheckCircle}
-                  color="sky"
-                  loading={loading}
-                  info={{
-                    what: 'Total open water surface area detected in the scene.',
-                    range: '1 ha = 10,000 m² (approx 1.4 football fields). 100 ha = 1 km².',
-                    alert: 'Sudden >30% expansion signals overbank flood inundation.',
-                    how: 'Sum of 10m satellite pixels classified as water by Attention U-Net.'
-                  }}
-                />
-                <MetricCard
-                  title="Mean Channel Width (W)"
-                  value={m.avg_width_m != null ? formatNumber(m.avg_width_m, 0) : '—'}
-                  unit="m"
-                  subtitle={m.narrow_channel_detected ? '⚠ Narrow channel (<30m)' : `Reach: ${m.reach_length_km || 0} km`}
-                  icon={CheckCircle}
-                  color={m.narrow_channel_detected ? 'amber' : 'teal'}
-                  loading={loading}
-                  info={{
-                    what: 'Average orthogonal top width of the active river flow channel.',
-                    range: 'Natural braided reaches vary from 300m to 1,200m.',
-                    alert: 'Width spikes indicate water breaching natural banks and levees.',
-                    how: 'Zhang-Suen centerline skeletonization with normal transects every 10m.'
-                  }}
-                />
-                <MetricCard
-                  title="Estimated Discharge (Q)"
-                  value={d.discharge_m3s != null ? formatNumber(d.discharge_m3s, 0) : '—'}
-                  unit="m³/s"
-                  subtitle={`Conf: ${d.confidence_pct || 90}%`}
-                  icon={CheckCircle}
-                  color="purple"
-                  loading={loading}
-                  info={{
-                    what: 'Volumetric river flow rate (1 m³/s = 1,000 liters/second).',
-                    range: 'Low flow: 2,000 – 8,000 m³/s; Monsoon: 15,000 – 30,000 m³/s.',
-                    alert: '> 30,000 m³/s triggers official flood warning status.',
-                    how: 'Bayesian minimum-variance fusion of Manning hydraulics and GBDT regressor.'
-                  }}
-                />
-                <MetricCard
-                  title="Turbidity Index"
-                  value={t.turbidity_score != null ? formatNumber(t.turbidity_score, 1) : '—'}
-                  unit="/100"
-                  subtitle={t.turbidity_level || 'Moderate'}
-                  icon={CheckCircle}
-                  color={t.turbidity_anomaly ? 'red' : 'amber'}
-                  loading={loading}
-                  info={{
-                    what: 'Water sediment cloudiness and suspended matter concentration.',
-                    range: '0 – 25: Clear water; 26 – 55: Moderate natural runoff.',
-                    alert: '> 70: Heavy soil erosion; > 85: Severe flood debris plume.',
-                    how: 'Multi-band spectral reflectance combining Red/Blue ratio and HSV saturation.'
-                  }}
-                />
-                <MetricCard
-                  title="Early Flood Risk"
-                  value={d.flood_risk || 'Normal'}
-                  subtitle={d.lead_time_hours ? `${d.lead_time_hours}h Lead Warning` : 'Normal Flow'}
-                  icon={AlertTriangle}
-                  color={d.flood_risk === 'Severe' ? 'red' : d.flood_risk === 'High' ? 'red' : d.flood_risk === 'Moderate' ? 'amber' : 'green'}
-                  loading={loading}
-                  info={{
-                    what: 'Composite real-time danger level of river flooding.',
-                    range: 'Low (< 40%), Moderate (40% – 70%), High (> 70%), Severe (> 85%).',
-                    alert: 'High / Severe activates emergency pre-release protocols.',
-                    how: 'Multivariate Isolation Forest evaluating flow, width, rain, and soil saturation.'
-                  }}
-                />
-                <MetricCard
-                  title="Canopy / Flooding"
-                  value={m.flooded_veg_detected ? 'Detected' : 'Clear'}
-                  subtitle={`SAR RVI: ${m.rvi_score || 0}`}
-                  icon={ShieldCheck}
-                  color={m.flooded_veg_detected ? 'amber' : 'green'}
-                  loading={loading}
-                  info={{
-                    what: 'Detection of floodwater hidden beneath forest and jungle tree canopies.',
-                    range: 'Clear = Open surface water or dry canopy.',
-                    alert: 'Detected = Flooding submerged under trees where cameras cannot see.',
-                    how: 'Polarimetric SAR (Sentinel-1 / NISAR) Radar Vegetation Index (RVI).'
-                  }}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <MetricCard
+              title="Water Surface Area"
+              value={result && m.area_km2 != null ? formatNumber(m.area_km2 * 100, 1) : 'null'}
+              unit={result && m.area_km2 != null ? 'ha' : ''}
+              subtitle={result ? `${m.area_km2 || '—'} km²` : 'Awaiting input'}
+              icon={CheckCircle}
+              color="sky"
+              loading={loading}
+              info={{
+                what: 'Total open water surface area detected in the scene.',
+                range: '1 ha = 10,000 m² (approx 1.4 football fields). 100 ha = 1 km².',
+                alert: 'Sudden >30% expansion signals overbank flood inundation.',
+                how: 'Sum of 10m satellite pixels classified as water by Attention U-Net.'
+              }}
+            />
+            <MetricCard
+              title="Mean Channel Width (W)"
+              value={result && m.avg_width_m != null ? formatNumber(m.avg_width_m, 0) : 'null'}
+              unit={result && m.avg_width_m != null ? 'm' : ''}
+              subtitle={result ? (m.narrow_channel_detected ? '⚠ Narrow channel (<30m)' : `Reach: ${m.reach_length_km || 0} km`) : 'Awaiting input'}
+              icon={CheckCircle}
+              color={result && m.narrow_channel_detected ? 'amber' : 'teal'}
+              loading={loading}
+              info={{
+                what: 'Average orthogonal top width of the active river flow channel.',
+                range: 'Natural braided reaches vary from 300m to 1,200m.',
+                alert: 'Width spikes indicate water breaching natural banks and levees.',
+                how: 'Zhang-Suen centerline skeletonization with normal transects every 10m.'
+              }}
+            />
+            <MetricCard
+              title="Estimated Discharge (Q)"
+              value={result && d.discharge_m3s != null ? formatNumber(d.discharge_m3s, 0) : 'null'}
+              unit={result && d.discharge_m3s != null ? 'm³/s' : ''}
+              subtitle={result ? `Conf: ${d.confidence_pct || 90}%` : 'Awaiting input'}
+              icon={CheckCircle}
+              color="purple"
+              loading={loading}
+              info={{
+                what: 'Volumetric river flow rate (1 m³/s = 1,000 liters/second).',
+                range: 'Low flow: 2,000 – 8,000 m³/s; Monsoon: 15,000 – 30,000 m³/s.',
+                alert: '> 30,000 m³/s triggers official flood warning status.',
+                how: 'Bayesian minimum-variance fusion of Manning hydraulics and GBDT regressor.'
+              }}
+            />
+            <MetricCard
+              title="Turbidity Index"
+              value={result && t.turbidity_score != null ? formatNumber(t.turbidity_score, 1) : 'null'}
+              unit={result && t.turbidity_score != null ? '/100' : ''}
+              subtitle={result ? (t.turbidity_level || 'Moderate') : 'Awaiting input'}
+              icon={CheckCircle}
+              color={result && t.turbidity_anomaly ? 'red' : 'amber'}
+              loading={loading}
+              info={{
+                what: 'Water sediment cloudiness and suspended matter concentration.',
+                range: '0 – 25: Clear water; 26 – 55: Moderate natural runoff.',
+                alert: '> 70: Heavy soil erosion; > 85: Severe flood debris plume.',
+                how: 'Multi-band spectral reflectance combining Red/Blue ratio and HSV saturation.'
+              }}
+            />
+            <MetricCard
+              title="Early Flood Risk"
+              value={result ? (d.flood_risk || 'Normal') : 'null'}
+              subtitle={result ? (d.lead_time_hours ? `${d.lead_time_hours}h Lead Warning` : 'Normal Flow') : 'Awaiting input'}
+              icon={AlertTriangle}
+              color={!result ? 'sky' : (d.flood_risk === 'Severe' ? 'red' : d.flood_risk === 'High' ? 'red' : d.flood_risk === 'Moderate' ? 'amber' : 'green')}
+              loading={loading}
+              info={{
+                what: 'Composite real-time danger level of river flooding.',
+                range: 'Low (< 40%), Moderate (40% – 70%), High (> 70%), Severe (> 85%).',
+                alert: 'High / Severe activates emergency pre-release protocols.',
+                how: 'Multivariate Isolation Forest evaluating flow, width, rain, and soil saturation.'
+              }}
+            />
+            <MetricCard
+              title="Canopy / Flooding"
+              value={result ? (m.flooded_veg_detected ? 'Detected' : 'Clear') : 'null'}
+              subtitle={result ? `SAR RVI: ${m.rvi_score || 0}` : 'Awaiting input'}
+              icon={ShieldCheck}
+              color={!result ? 'sky' : (m.flooded_veg_detected ? 'amber' : 'green')}
+              loading={loading}
+              info={{
+                what: 'Detection of floodwater hidden beneath forest and jungle tree canopies.',
+                range: 'Clear = Open surface water or dry canopy.',
+                alert: 'Detected = Flooding submerged under trees where cameras cannot see.',
+                how: 'Polarimetric SAR (Sentinel-1 / NISAR) Radar Vegetation Index (RVI).'
+              }}
+            />
+          </div>
 
           {/* Spectral & Polarimetric Indicators */}
-          {result && !loading && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="chart-title flex items-center gap-2">
-                  <FlaskConical size={15} /> Remote Sensing Spectral & Polarimetric Features
-                </h3>
-                <span className="badge badge-info text-[10px] font-mono">
-                  {m.satellite_mission} · {m.engine_mode === 'high_precision' ? 'Attention U-Net' : 'Agency Fast'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-                Derived water indices combined with C-band / L-band SAR polarimetric backscatter.
-              </p>
+          <div className="glass-card p-5">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="chart-title flex items-center gap-2">
+                <FlaskConical size={15} /> Remote Sensing Spectral & Polarimetric Features
+              </h3>
+              <span className="badge badge-info text-[10px] font-mono">
+                {result ? `${m.satellite_mission} · ${m.engine_mode === 'high_precision' ? 'Attention U-Net' : 'Agency Fast'}` : 'Awaiting input'}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+              Derived water indices combined with C-band / L-band SAR polarimetric backscatter.
+            </p>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
-                {[
-                  { label: 'NDWI (McFeeters)', key: 'ndwi_simulated', desc: 'Normalized Diff. Water Index' },
-                  { label: 'MNDWI (Xu)', key: 'mndwi_simulated', desc: 'Modified SWIR Water Index' },
-                  { label: 'AWEInsh (Feyisa)', key: 'awei_simulated', desc: 'Automated Extraction Shadow' },
-                  { label: 'SAR RVI Polarimetric', key: 'rvi_score', desc: 'Radar Vegetation Index' },
-                ].map(({ label, key, desc }) => (
-                  <div key={key} className="text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-1 font-medium">{label}</p>
-                    <p className="text-lg font-bold font-display text-sky-600 dark:text-sky-400">
-                      {m[key] != null ? m[key].toFixed(3) : '—'}
-                    </p>
-                    <p className="text-[9px] text-slate-400 mt-1">{desc}</p>
-                  </div>
-                ))}
-              </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+              {[
+                { label: 'NDWI (McFeeters)', key: 'ndwi_simulated', desc: 'Normalized Diff. Water Index' },
+                { label: 'MNDWI (Xu)', key: 'mndwi_simulated', desc: 'Modified SWIR Water Index' },
+                { label: 'AWEInsh (Feyisa)', key: 'awei_simulated', desc: 'Automated Extraction Shadow' },
+                { label: 'SAR RVI Polarimetric', key: 'rvi_score', desc: 'Radar Vegetation Index' },
+              ].map(({ label, key, desc }) => (
+                <div key={key} className="text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-1 font-medium">{label}</p>
+                  <p className="text-lg font-bold font-display text-sky-600 dark:text-sky-400">
+                    {result && m[key] != null ? m[key].toFixed(3) : 'null'}
+                  </p>
+                  <p className="text-[9px] text-slate-400 mt-1">{desc}</p>
+                </div>
+              ))}
+            </div>
 
-              {/* Plain-English Spectral Interpretation Banner */}
-              <div className="p-2.5 rounded-lg bg-sky-50/70 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/50 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
-                <span className="font-semibold text-sky-700 dark:text-sky-300 flex-shrink-0">💡 How to interpret:</span>
-                <span>
-                  <strong>Values &gt; 0.0</strong> confirm open water presence (deep water typically scores +0.3 to +0.6; negative values represent dry land/vegetation). <strong>SAR RVI &gt; 1.0</strong> confirms water submerged beneath forest tree canopies.
-                </span>
-              </div>
-            </motion.div>
-          )}
+            {/* Plain-English Spectral Interpretation Banner */}
+            <div className="p-2.5 rounded-lg bg-sky-50/70 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/50 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
+              <span className="font-semibold text-sky-700 dark:text-sky-300 flex-shrink-0">💡 How to interpret:</span>
+              <span>
+                <strong>Values &gt; 0.0</strong> confirm open water presence (deep water typically scores +0.3 to +0.6; negative values represent dry land/vegetation). <strong>SAR RVI &gt; 1.0</strong> confirms water submerged beneath forest tree canopies.
+              </span>
+            </div>
+          </div>
 
           {/* Hybrid Discharge Breakdown */}
           {result && !loading && d.discharge_m3s != null && (
@@ -603,14 +587,14 @@ export default function UploadAnalysis() {
       {/* Quantitative Validation & Multi-Temporal Tracking */}
       <div className="mt-8">
         <IEEEValidationFigures
-          currentDischarge={d.discharge_m3s}
-          currentAreaKm2={m.area_km2}
-          meanChannelWidth={m.avg_width_m}
+          currentDischarge={result ? d.discharge_m3s : null}
+          currentAreaKm2={result ? m.area_km2 : null}
+          meanChannelWidth={result ? m.avg_width_m : null}
           rainfallMm={rainfallMm}
           soilMoisturePct={soilMoisturePct}
           reservoirRelease={reservoirRelease}
           engineMode={engineMode}
-          reachName={result?.reach || selectedMission}
+          reachName={result ? (result.reach || selectedMission) : null}
         />
       </div>
     </div>

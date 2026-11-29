@@ -160,25 +160,18 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Site info banner with IEEE Paper Table III Reach-Scale Validation Badge */}
+      {/* Site info banner */}
       {siteDetail && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 px-4 py-3 rounded-xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 text-sm">
-          <div className="flex items-center gap-2.5">
-            <MapPin size={16} className="text-sky-500 flex-shrink-0" />
-            <div>
-              <span className="font-semibold text-sky-800 dark:text-sky-300">{siteDetail.name}</span>
-              <span className="text-sky-700 dark:text-sky-400"> · {siteDetail.location} · {siteDetail.river}</span>
-            </div>
+          className="flex items-center gap-3 mb-6 px-4 py-3 rounded-xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 text-sm">
+          <MapPin size={16} className="text-sky-500 flex-shrink-0" />
+          <div>
+            <span className="font-semibold text-sky-800 dark:text-sky-300">{siteDetail.name}</span>
+            <span className="text-sky-700 dark:text-sky-400"> · {siteDetail.location} · {siteDetail.river}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="badge bg-white dark:bg-slate-800 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-300 text-xs font-mono">
-              IEEE Table III: MAE {maeVal} m³/s · NSE {nseVal} · R² {r2Val}
-            </span>
-            <span className="badge badge-success">
-              {siteDetail.status === 'demo' ? 'Active' : siteDetail.status}
-            </span>
-          </div>
+          <span className="ml-auto badge badge-success">
+            {siteDetail.status === 'demo' ? 'Active' : siteDetail.status}
+          </span>
         </motion.div>
       )}
 

@@ -173,7 +173,7 @@ export default function IEEEValidationFigures({
   soilMoisturePct = 60,
   reservoirRelease = 500,
   engineMode = 'high_precision',
-  reachName = 'Sentinel-2',
+  reachName = null,
 }) {
   const [activeTab, setActiveTab] = useState('all')
 
