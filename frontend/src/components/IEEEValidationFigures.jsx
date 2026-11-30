@@ -277,7 +277,7 @@ export default function IEEEValidationFigures({
     return (
       <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white rounded-xl p-3 shadow-xl text-xs">
         <p className="font-semibold text-slate-300">
-          {isCurrent ? `★ Active Ingested Dataset (Epoch ${label})` : `Monsoon Epoch ${label} (Day ${label * 2})`}
+          {isCurrent ? `★ Active Ingested Dataset (Time-Step ${label})` : `Observation Time-Step ${label} (Day ${label * 2})`}
         </p>
         <p className="text-sm font-bold text-sky-400 my-1">{val.toFixed(1)} km²</p>
         {isCurrent && (
@@ -564,11 +564,11 @@ export default function IEEEValidationFigures({
                   (c) Multi-Temporal Flood Inundation Tracking
                 </h3>
                 <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                  30-Day Bi-Daily
+                  60-Day Bi-Daily
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
-                Tracking surface water extent across 30 observation epochs against Advisory (240 km²) and Critical (280 km²) thresholds.
+                Tracking surface water extent across 30 observation time-steps (Days 1–60) against Advisory (240 km²) and Critical (280 km²) thresholds.
               </p>
 
               <div className="h-64 w-full">
@@ -579,7 +579,7 @@ export default function IEEEValidationFigures({
                       dataKey="epoch"
                       ticks={[0, 5, 10, 15, 20, 25, 30]}
                       tick={{ fontSize: 9, fill: '#94a3b8' }}
-                      label={{ value: 'Monsoon Monitoring Epoch (Bi-Daily Days)', position: 'insideBottom', offset: -12, fontSize: 10, fill: '#64748b' }}
+                      label={{ value: 'Bi-Daily Observation Time-Step (Days 1–60)', position: 'insideBottom', offset: -12, fontSize: 10, fill: '#64748b' }}
                     />
                     <YAxis
                       domain={[150, 325]}
