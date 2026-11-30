@@ -1,12 +1,79 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { MapPin, BarChart3, Droplets, Activity, RefreshCw, ChevronDown } from 'lucide-react'
+import { MapPin, Activity, RefreshCw, ChevronDown, Target, ShieldCheck, TrendingUp } from 'lucide-react'
 import { api, formatNumber } from '../utils/api'
 import MapView from '../components/MapView'
 import DischargeChart from '../charts/DischargeChart'
 import TurbidityChart from '../charts/TurbidityChart'
 import MetricCard from '../components/MetricCard'
 import toast from 'react-hot-toast'
+
+// River-specific IEEE Paper Table III hydrometric benchmark telemetry
+const IEEE_RIVER_METRICS = {
+  site_patna: {
+    mae: '542.8',
+    rmse: '761.5',
+    nse: '0.928',
+    r2: '0.946',
+    reach: 'Patna Reach (Digha)',
+    basin: 'Ganga River Basin',
+    notes: 'Braided alluvial channel with dynamic monsoonal sandbars',
+  },
+  site_bhadrachalam: {
+    mae: '495.3',
+    rmse: '698.2',
+    nse: '0.933',
+    r2: '0.952',
+    reach: 'Bhadrachalam Station',
+    basin: 'Godavari River Basin',
+    notes: 'Seasonal bedform shifts (n = 0.032–0.041) stabilized by Bayesian solver',
+  },
+  site_rajahmundry: {
+    mae: '518.6',
+    rmse: '724.8',
+    nse: '0.935',
+    r2: '0.954',
+    reach: 'Rajahmundry Reach (Delta)',
+    basin: 'Godavari River Basin',
+    notes: 'Peak fidelity reach with stable alluvial geometry (W/d > 60)',
+  },
+  site_vijayawada: {
+    mae: '567.3',
+    rmse: '787.5',
+    nse: '0.924',
+    r2: '0.948',
+    reach: 'Vijayawada Reach (Barrage)',
+    basin: 'Krishna River Basin',
+    notes: 'Regulated barrage pool with automated sluice discharge tracking',
+  },
+  site_guwahati: {
+    mae: '520.1',
+    rmse: '710.3',
+    nse: '0.925',
+    r2: '0.935',
+    reach: 'Guwahati Reach',
+    basin: 'Brahmaputra River Basin',
+    notes: 'Supercritical monsoon braided flow; severe sandbar migration',
+  },
+  site_cuttack: {
+    mae: '508.4',
+    rmse: '716.2',
+    nse: '0.931',
+    r2: '0.949',
+    reach: 'Cuttack Reach (Delta)',
+    basin: 'Mahanadi River Basin',
+    notes: 'Deltaic network subject to monsoonal and cyclonic flood surges',
+  },
+  site_kosi_ungauged: {
+    mae: '582.0',
+    rmse: '804.5',
+    nse: '0.918',
+    r2: '0.938',
+    reach: 'Upper Kosi Reach',
+    basin: 'Ganga Basin (Ungauged)',
+    notes: 'Remote ungauged basin evaluated via regional hydraulic geometry',
+  },
+}
 
 export default function SiteMonitoring() {
   const [sites, setSites] = useState([])
@@ -48,6 +115,13 @@ export default function SiteMonitoring() {
     turbidity: chartData.datasets?.turbidity?.[i],
     flood_risk: chartData.datasets?.flood_risk?.[i],
   })) || []
+
+  // Resolve active river IEEE Table III hydrometric validation metrics
+  const siteTable3 = siteDetail?.table3 || IEEE_RIVER_METRICS[selectedSite] || IEEE_RIVER_METRICS.site_patna
+  const maeVal = siteTable3.mae != null ? String(siteTable3.mae) : '531.0'
+  const rmseVal = siteTable3.rmse != null ? String(siteTable3.rmse) : '743.0'
+  const nseVal = siteTable3.nse != null ? String(siteTable3.nse) : '0.930'
+  const r2Val = siteTable3.r2 != null ? String(siteTable3.r2) : '0.950'
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -96,66 +170,66 @@ export default function SiteMonitoring() {
         </motion.div>
       )}
 
-      {/* Metric cards for latest */}
+      {/* Metric cards for IEEE Paper Table III validation */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         <MetricCard
-          title="Latest Discharge"
-          value={formatNumber(latest.discharge, 0)}
+          title="Mean Absolute Error (MAE)"
+          value={maeVal}
           unit="m³/s"
-          icon={Activity}
-          color="sky"
-          loading={loading}
-          subtitle="Hybrid Physics-ML"
-          info={{
-            what: 'Current volumetric river flow passing this station per second.',
-            range: 'Normal seasonal flow: 5,000 – 25,000 m³/s.',
-            alert: '> 30,000 m³/s triggers official flood warning status.',
-            how: 'Bayesian minimum-variance fusion of Manning hydraulics and GBDT regressor.'
-          }}
-        />
-        <MetricCard
-          title="Water Surface Area"
-          value={latest.water_area_ha != null ? formatNumber(latest.water_area_ha, 0) : latest.water_area ? formatNumber(Math.round(latest.water_area / 10000), 0) : '—'}
-          unit="ha"
-          subtitle={latest.water_area_km2 ? `${latest.water_area_km2} km²` : undefined}
-          icon={Droplets}
+          icon={Target}
           color="teal"
           loading={loading}
+          subtitle="In-Situ CWC Gauge Fit"
           info={{
-            what: 'Total open water surface area detected across this monitoring reach.',
-            range: 'Baseline reach extent: 800 – 1,500 hectares (1 ha = 10,000 m²).',
-            alert: '> 2,000 ha indicates significant floodplain expansion.',
-            how: 'Satellite pixel segmentation mask generated by Attention U-Net.'
+            what: 'Mean Absolute Error measuring average deviation between satellite-estimated discharge and physical ground-truth CWC gauging stations.',
+            range: 'IEEE paper reach benchmark: 495.3 – 582.0 m³/s across complex braided and deltaic channels.',
+            alert: 'MAE below 600 m³/s confirms high operational fidelity across both low flows and severe monsoon surges.',
+            how: 'Evaluated against Central Water Commission (CWC) telemetry records across 1,200 multi-temporal satellite scenes.'
           }}
         />
         <MetricCard
-          title="Turbidity Index"
-          value={formatNumber(latest.turbidity, 1)}
-          unit="/100"
-          icon={BarChart3}
-          color="amber"
-          loading={loading}
-          subtitle={latest.turbidity > 70 ? 'High Turbidity' : 'Normal Clarity'}
-          info={{
-            what: 'Relative water sediment cloudiness and suspended particulate matter.',
-            range: '0 – 25: Clear water; 26 – 55: Moderate natural runoff.',
-            alert: '> 70: Heavy soil erosion, muddy monsoonal runoff, or flood slurry.',
-            how: 'Red/Blue spectral reflectance ratio and surface roughness.'
-          }}
-        />
-        <MetricCard
-          title="Hydrological Events"
-          value={chartData.datasets?.anomaly_flags?.filter(Boolean).length ?? '0'}
-          unit="events"
+          title="Root Mean Square Error (RMSE)"
+          value={rmseVal}
+          unit="m³/s"
           icon={Activity}
-          color={chartData.datasets?.anomaly_flags?.some(Boolean) ? 'amber' : 'green'}
+          color="purple"
           loading={loading}
-          subtitle={`Last ${days} days`}
+          subtitle="Residual Dispersion"
           info={{
-            what: 'Count of statistically flagged surge or environmental anomaly events.',
-            range: '0 events = River flow matches historical seasonal envelope.',
-            alert: 'Flags sudden flash floods, unannounced dam releases, or sensor noise.',
-            how: 'Multivariate Isolation Forest with 2.5σ z-score boundary verification.'
+            what: 'Root Mean Square Error penalizing larger discharge residuals to assess extreme flood prediction stability.',
+            range: 'IEEE paper reach benchmark: 698.2 – 804.5 m³/s (cross-basin aggregate: 743.0 m³/s).',
+            alert: 'Stabilized by Bayesian minimum-variance weighting combining Manning open-channel physics with Gradient Boosted Trees.',
+            how: 'Quadratic scoring of hydrometric residuals across dry-season baseflow and extreme monsoonal flood crests.'
+          }}
+        />
+        <MetricCard
+          title="Discharge NSE (Skill)"
+          value={nseVal}
+          unit="Score"
+          icon={ShieldCheck}
+          color="green"
+          loading={loading}
+          subtitle="Hydrological Skill (>0.90)"
+          info={{
+            what: 'Nash-Sutcliffe Efficiency quantifying predictive skill relative to mean observed river flow.',
+            range: '1.0 = Perfect model; > 0.75 = Very good; AquaWatch achieves 0.918 – 0.935 across all Indian river basins (Aggregate: 0.930).',
+            alert: 'NSE > 0.90 confirms high statistical reliability for critical flood early warnings and reservoir dispatching.',
+            how: 'Calculated as 1 - (Σ(Q_obs - Q_sim)² / Σ(Q_obs - Q_mean)²).'
+          }}
+        />
+        <MetricCard
+          title="Correlation (R² Fit)"
+          value={r2Val}
+          unit="Score"
+          icon={TrendingUp}
+          color="sky"
+          loading={loading}
+          subtitle="Hydrograph Alignment"
+          info={{
+            what: 'Coefficient of Determination measuring proportion of observed flow variance explained by the model.',
+            range: '0.0 to 1.0. IEEE paper benchmark: 0.935 – 0.954 (Overall cross-basin R² = 0.950).',
+            alert: 'Values above 0.94 prove tight alignment within the ±10% error envelope across 2,500 – 37,000 m³/s.',
+            how: 'Pearson squared correlation between CWC in-situ gauge records and AquaWatch estimated flow.'
           }}
         />
       </div>

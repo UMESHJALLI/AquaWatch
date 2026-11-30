@@ -54,7 +54,10 @@ temp_*
 test_*
 DataSet/
 
-# Never track IEEE paper files
+# Raw Satellite Data Directories
+*.SAFE/
+sample-images/*-*/
+Notes.txt
 IEEE_*
 *.tex
 figures/
