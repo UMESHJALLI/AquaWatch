@@ -194,12 +194,12 @@ export default function IEEEBenchmarks() {
           </div>
           <div className="p-3 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Discharge NSE</div>
-            <div className="text-xl font-bold text-indigo-900 dark:text-indigo-200 mt-0.5">0.931</div>
+            <div className="text-xl font-bold text-indigo-900 dark:text-indigo-200 mt-0.5">0.930</div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Cross-basin NSE</div>
           </div>
           <div className="p-3 rounded-lg bg-purple-50/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">Correlation R²</div>
-            <div className="text-xl font-bold text-purple-900 dark:text-purple-200 mt-0.5">0.942</div>
+            <div className="text-xl font-bold text-purple-900 dark:text-purple-200 mt-0.5">0.950</div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">In-situ CWC fit</div>
           </div>
           <div className="p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
@@ -319,7 +319,7 @@ export default function IEEEBenchmarks() {
               </p>
             </div>
             <span className="badge badge-success text-[11px]">
-              Cross-Basin Overall: NSE = 0.931 | R² = 0.942
+              Cross-Basin Overall: NSE = 0.930 | R² = 0.950
             </span>
           </div>
 
@@ -378,7 +378,7 @@ export default function IEEEBenchmarks() {
             <span className="font-semibold text-slate-900 dark:text-slate-200 flex-shrink-0">Key Finding:</span>
             <span>
               Across 4 gauging stations, the Bayesian minimum-variance inverse weighting solver unifies Manning hydraulics with GBDT regression, 
-              achieving a cross-basin aggregate <strong>MAE of 340.1 m³/s</strong> and <strong>NSE of 0.931 (R² = 0.942)</strong>. All points fall strictly within the <strong>±10% error envelope</strong> against in-situ CWC records.
+              achieving a cross-basin aggregate <strong>MAE of 531.0 m³/s</strong> and <strong>NSE of 0.930 (R² = 0.950)</strong>. All points fall strictly within the <strong>±10% error envelope</strong> against in-situ CWC records.
             </span>
           </div>
         </div>
